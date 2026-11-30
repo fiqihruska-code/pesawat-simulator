@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#071321" />
+  <title>SKYFLIGHT — Professional Flight Simulator</title>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">✈</span><div><strong>SKYFLIGHT</strong><small>PROFESSIONAL FLIGHT SIMULATOR</small></div></div>
+      <div class="top-status"><span class="live-dot"></span><span id="phase">PREFLIGHT</span><span class="divider"></span><span id="clock">LOCAL 12:00</span></div>
+      <button id="pauseBtn" class="icon-btn" title="Pause (P)">Ⅱ</button>
+    </header>
+
+    <section id="welcome" class="welcome glass">
+      <div class="eyebrow">FLIGHT OPERATIONS / SIMULATOR 01</div>
+      <h1>THE SKY<br><em>IS YOURS.</em></h1>
+      <p>Take command of a commercial aircraft. Configure your flight, taxi to the runway, climb, cruise and bring it home safely.</p>
+      <div class="setup-grid">
+        <label> AIRCRAFT<select id="aircraft"><option value="737">Boeing 737-800</option><option value="a320">Airbus A320</option><option value="777">Boeing 777</option><option value="a350">Airbus A350</option></select></label>
+        <label> DEPARTURE<select id="departure"><option value="CGK">Jakarta · Soekarno-Hatta (CGK)</option><option value="YIA">Yogyakarta International (YIA)</option><option value="DPS">Bali · Ngurah Rai (DPS)</option><option value="SIN">Singapore Changi (SIN)</option><option value="DXB">Dubai International (DXB)</option><option value="HND">Tokyo Haneda (HND)</option></select></label>
+        <label> DESTINATION<select id="destination"><option value="YIA">Yogyakarta International (YIA)</option><option value="CGK">Jakarta · Soekarno-Hatta (CGK)</option><option value="DPS">Bali · Ngurah Rai (DPS)</option><option value="SIN">Singapore Changi (SIN)</option><option value="DXB">Dubai International (DXB)</option><option value="HND">Tokyo Haneda (HND)</option></select></label>
+        <label> WEATHER<select id="weather"><option value="clear">Clear sky</option><option value="cloudy">Partly cloudy</option><option value="rain">Rain / low visibility</option><option value="fog">Fog</option><option value="crosswind">Crosswind</option></select></label>
+      </div>
+      <button id="startBtn" class="primary-btn">START FLIGHT <span>↗</span></button>
+      <div class="welcome-foot"><span>FLIGHT MODEL · REAL-TIME</span><span>WEBGL / THREE.JS</span></div>
+    </section>
+
+    <div id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="glass readout"><small>AIRSPEED</small><strong id="speed">000</strong><span> KTS</span></div>
+        <div class="glass readout"><small>ALTITUDE</small><strong id="altitude">00000</strong><span> FT</span></div>
+        <div class="glass readout"><small>VERTICAL SPEED</small><strong id="vspeed">+000</strong><span> FT/MIN</span></div>
+      </div>
+      <div class="hud-center">
+        <div class="compass glass"><small>HEADING</small><strong id="heading">000°</strong><div class="compass-ticks">W&nbsp;&nbsp;&nbsp;&nbsp; NW&nbsp;&nbsp;&nbsp;&nbsp; N&nbsp;&nbsp;&nbsp;&nbsp; NE&nbsp;&nbsp;&nbsp;&nbsp; E</div></div>
+        <div class="flight-director"><span class="fd-h"></span><span class="fd-v"></span><span class="fd-center">+</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="glass mini-panel"><div><small>THROTTLE</small><b id="throttleText">45%</b></div><div class="meter"><i id="throttleBar"></i></div></div>
+        <div class="glass mini-panel"><div><small>FLAPS</small><b id="flapsText">0°</b></div><div class="meter"><i id="flapsBar"></i></div></div>
+        <div class="glass mini-panel"><div><small>FUEL</small><b id="fuelText">92%</b></div><div class="meter"><i id="fuelBar"></i></div></div>
+        <div class="glass mini-panel"><div><small>GEAR</small><b id="gearText">DOWN</b></div></div>
+      </div>
+      <div class="bottom-left glass">
+        <div class="route-label">FLIGHT PLAN <span id="routeName">CGK → YIA</span></div>
+        <div class="route-line"><span class="route-dot"></span><span class="route-progress" id="routeProgress"></span><span class="route-dot end"></span></div>
+        <div class="route-cities"><span id="fromName">JAKARTA</span><span id="toName">YOGYAKARTA</span></div>
+      </div>
+      <div class="bottom-right glass">
+        <button data-camera="chase" class="cam active">CHASE</button><button data-camera="cockpit" class="cam">COCKPIT</button><button data-camera="side" class="cam">SIDE</button><button data-camera="top" class="cam">TOP</button>
+      </div>
+      <div class="alerts" id="alerts"></div>
+      <div class="controls-hint glass">W/S PITCH · A/D ROLL · Q/E RUDDER · SHIFT/CTRL THROTTLE · G GEAR · F FLAPS · B BRAKES · C CAMERA</div>
+      <div id="mobileControls" class="mobile-controls">
+        <div class="dpad"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div>
+        <div class="mobile-actions"><button data-action="throttle">THR +</button><button data-action="flaps">FLAPS</button><button data-action="gear">GEAR</button><button data-action="brake">BRAKE</button></div>
+      </div>
+    </div>
+
+    <div id="pauseOverlay" class="overlay hidden"><div class="glass pause-card"><div class="eyebrow">FLIGHT CONTROL</div><h2>FLIGHT PAUSED</h2><p>Your aircraft is holding its current state.</p><button id="resumeBtn" class="primary-btn">RESUME FLIGHT</button><button id="restartBtn" class="secondary-btn">RESTART FLIGHT</button></div></div>
+    <div id="resultOverlay" class="overlay hidden"><div class="glass pause-card"><div class="eyebrow">FLIGHT REPORT</div><h2>FLIGHT COMPLETE</h2><p id="resultText">Touchdown recorded.</p><div class="score" id="score">86<span>/100</span></div><button id="againBtn" class="primary-btn">FLY AGAIN</button></div></div>
+    <div id="toast" class="toast"></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
