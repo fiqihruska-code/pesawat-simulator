@@ -54,6 +54,21 @@
       <div class="bottom-right glass">
         <button data-camera="chase" class="cam active">CHASE</button><button data-camera="cockpit" class="cam">COCKPIT</button><button data-camera="side" class="cam">SIDE</button><button data-camera="top" class="cam">TOP</button>
       </div>
+      <div class="throttle-control glass">
+        <div class="control-heading">THROTTLE LEVER <b id="leverValue">45%</b></div>
+        <input id="throttleLever" type="range" min="0" max="100" value="45" aria-label="Throttle lever">
+        <div class="lever-labels"><span>IDLE</span><span>MAX</span></div>
+      </div>
+      <div class="flight-yoke glass">
+        <div class="control-heading">FLIGHT CONTROL <span>YOKE</span></div>
+        <div class="yoke-grid">
+          <button data-yoke="w" aria-label="Nose up">▲</button>
+          <button data-yoke="a" aria-label="Bank left">◀</button>
+          <button data-yoke="s" aria-label="Nose down">▼</button>
+          <button data-yoke="d" aria-label="Bank right">▶</button>
+        </div>
+        <div class="yoke-caption"><span>PITCH</span><span>ROLL</span></div>
+      </div>
       <div class="alerts" id="alerts"></div>
       <div class="controls-hint glass">W/S PITCH · A/D ROLL · Q/E RUDDER · SHIFT/CTRL THROTTLE · G GEAR · F FLAPS · B BRAKES · C CAMERA</div>
       <div id="mobileControls" class="mobile-controls">

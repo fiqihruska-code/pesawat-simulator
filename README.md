@@ -38,6 +38,8 @@ The production output is generated in `dist/`.
 - W / S: pitch up / down
 - A / D: roll left / right
 - Q / E: rudder left / right
+- On-screen THROTTLE LEVER: drag to set engine power (0–100%)
+- Flight Control Yoke: hold ▲ / ▼ to pitch up/down and ◀ / ▶ to bank left/right
 - Shift / Ctrl: throttle up / down
 - G: landing gear
 - F: cycle flaps
