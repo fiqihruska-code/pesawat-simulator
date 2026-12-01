@@ -34,6 +34,35 @@ const apron=new THREE.Mesh(new THREE.BoxGeometry(500,0.25,360),concreteMat);apro
 function building(x,y,z,sx,sy,sz,color='#9ba9b2'){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;airport.add(m);return m;}
 building(350,24,1050,430,48,140,'#8d9da7');building(350,58,1050,360,20,90,'#b5c3c9');building(-240,22,900,100,44,150,'#697b87');
 const tower=building(-360,85,650,26,170,26,'#c7d0d3');const cab=building(-360,176,650,65,24,65,'#263d4b');
+
+// Destination airfield: a visible runway and terminal placed along the training route.
+const destinationAirport = new THREE.Group(); scene.add(destinationAirport);
+destinationAirport.position.set(0, 0, -5000);
+const destRunway = new THREE.Mesh(new THREE.BoxGeometry(82,.45,1900), runwayMat);
+destRunway.position.set(0,-.55,0); destinationAirport.add(destRunway);
+for(let z=-900;z<930;z+=90){const mark=new THREE.Mesh(new THREE.BoxGeometry(2,.13,38),whiteMat);mark.position.set(0,-.25,z);destinationAirport.add(mark);}
+for(const x of [-40,40]){const edge=new THREE.Mesh(new THREE.BoxGeometry(1,.12,1850),whiteMat);edge.position.set(x,-.23,0);destinationAirport.add(edge);}
+const destTerminal=new THREE.Mesh(new THREE.BoxGeometry(280,35,90),mat('#a9bac4'));destTerminal.position.set(240,17,-650);destinationAirport.add(destTerminal);
+const destTower=new THREE.Mesh(new THREE.BoxGeometry(18,105,18),mat('#c6d0d5'));destTower.position.set(-190,52,-620);destinationAirport.add(destTower);
+
+// Five green rectangular learning gates. Their center heights form a gentle climb profile.
+const gateData = [
+  {z:-420,y:45,x:0},{z:-1120,y:100,x:35},{z:-1900,y:160,x:-30},
+  {z:-2750,y:225,x:25},{z:-3650,y:290,x:0}
+];
+const gates = [];
+const gateMaterial = new THREE.MeshStandardMaterial({color:'#35ff75',emissive:'#08a83d',emissiveIntensity:1.5,roughness:.25});
+const gateGlow = new THREE.MeshBasicMaterial({color:'#48ff83',transparent:true,opacity:.12,side:THREE.DoubleSide});
+for(let i=0;i<gateData.length;i++){
+  const d=gateData[i], g=new THREE.Group();g.position.set(d.x,d.y,d.z);
+  const left=new THREE.Mesh(new THREE.BoxGeometry(5,120,5),gateMaterial);left.position.set(-75,0,0);g.add(left);
+  const right=new THREE.Mesh(new THREE.BoxGeometry(5,120,5),gateMaterial);right.position.set(75,0,0);g.add(right);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(155,5,5),gateMaterial);top.position.y=60;g.add(top);
+  const bottom=new THREE.Mesh(new THREE.BoxGeometry(155,5,5),gateMaterial);bottom.position.y=-60;g.add(bottom);
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(145,110),gateGlow);g.add(panel);
+  const lamp=new THREE.PointLight('#39ff75',2,260);lamp.position.set(0,0,12);g.add(lamp);
+  g.userData.index=i;scene.add(g);gates.push(g);
+}
 for(let i=0;i<50;i++){const x=(Math.random()-.5)*4200,z=(Math.random()-.5)*4200;if(Math.abs(x)<500&&Math.abs(z)<1400)continue;const h=8+Math.random()*50;const b=new THREE.Mesh(new THREE.BoxGeometry(20+Math.random()*50,h,20+Math.random()*50),mat(i%3?'#687f68':'#788c70'));b.position.set(x,h/2-1,z);scene.add(b);}
 for(let i=0;i<22;i++){const hill=new THREE.Mesh(new THREE.ConeGeometry(80+Math.random()*130,150+Math.random()*250,7),mat('#536d59'));hill.position.set((Math.random()-.5)*6000,50,(Math.random()-.5)*6000);scene.add(hill);}
 
@@ -62,11 +91,11 @@ function makePlane(type){
 }
 makePlane('737');
 
-const state={started:false,paused:false,throttle:.45,speed:0,alt:0,vs:0,heading:0,pitch:0,roll:0,rudder:0,flaps:0,gear:true,brake:true,fuel:92,phase:'PREFLIGHT',camera:'chase',distance:28,elapsed:0,grounded:true,landed:false};
+const state={started:false,paused:false,throttle:.45,speed:0,alt:0,vs:0,heading:0,pitch:0,roll:0,rudder:0,flaps:0,gear:true,brake:true,fuel:92,phase:'PREFLIGHT',camera:'chase',distance:28,elapsed:0,grounded:true,landed:false,gateIndex:0,quizPaused:false,previousZ:950,destinationReached:false};
 const keys={};let last=performance.now(),toastTimer;
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);}
 function setCamera(mode){state.camera=mode;document.querySelectorAll('.cam').forEach(b=>b.classList.toggle('active',b.dataset.camera===mode));}
-function startFlight(){state.started=true;state.paused=false;state.throttle=.45;state.speed=0;state.alt=0;state.vs=0;state.heading=0;state.pitch=0;state.roll=0;state.fuel=92;state.phase='TAXI';state.grounded=true;state.landed=false;state.elapsed=0;state.brake=false;state.gear=true;state.flaps=0;aircraftRoot.position.set(0,1.8,950);aircraftRoot.rotation.set(0,0,0);makePlane($('aircraft').value);$('welcome').classList.add('hidden');$('hud').classList.remove('hidden');$('pauseOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');const from=$('departure').value,to=$('destination').value;$('routeName').textContent=from+' → '+to;$('fromName').textContent=from;$('toName').textContent=to;toast('Preflight complete · taxi clearance granted');}
+function startFlight(){state.started=true;state.paused=false;state.throttle=.45;state.speed=0;state.alt=0;state.vs=0;state.heading=0;state.pitch=0;state.roll=0;state.fuel=92;state.phase='TAXI';state.grounded=true;state.landed=false;state.elapsed=0;state.brake=false;state.gear=true;state.flaps=0;state.gateIndex=0;state.quizPaused=false;state.previousZ=950;state.destinationReached=false;gates.forEach(g=>g.visible=true);aircraftRoot.position.set(0,1.8,950);aircraftRoot.rotation.set(0,0,0);makePlane($('aircraft').value);$('welcome').classList.add('hidden');$('hud').classList.remove('hidden');$('pauseOverlay').classList.add('hidden');$('resultOverlay').classList.add('hidden');const from=$('departure').value,to=$('destination').value;$('routeName').textContent=from+' → '+to;$('fromName').textContent=from;$('toName').textContent=to;toast('Preflight complete · taxi clearance granted');}
 $('startBtn').onclick=startFlight;
 $('pauseBtn').onclick=()=>{if(!state.started)return;state.paused=!state.paused;$('pauseOverlay').classList.toggle('hidden',!state.paused);};
 $('resumeBtn').onclick=()=>{state.paused=false;$('pauseOverlay').classList.add('hidden');};
@@ -79,8 +108,39 @@ const throttleLever=$('throttleLever');
 throttleLever.addEventListener('input',()=>{state.throttle=Number(throttleLever.value)/100;$('leverValue').textContent=throttleLever.value+'%';});
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==='throttle')state.throttle=Math.min(1,state.throttle+.08);if(a==='flaps')state.flaps=state.flaps===0?15:state.flaps===15?30:0;if(a==='gear')state.gear=!state.gear;if(a==='brake')state.brake=!state.brake;});
 
+const arabicQuestions = [
+ {q:'اقرأ الفقرة ثم أجب: يَسْتَيْقِظُ أَحْمَدُ مُبَكِّرًا، وَيَذْهَبُ إِلَى الْمَدْرَسَةِ فِي السَّاعَةِ السَّابِعَةِ. مَتَى يَذْهَبُ أَحْمَدُ إِلَى الْمَدْرَسَةِ؟',o:['فِي السَّاعَةِ السَّادِسَةِ','فِي السَّاعَةِ السَّابِعَةِ','فِي السَّاعَةِ الثَّامِنَةِ','فِي السَّاعَةِ التَّاسِعَةِ'],a:1,why:'لِأَنَّ النَّصَّ يَقُولُ: فِي السَّاعَةِ السَّابِعَةِ.'},
+ {q:'اقرأ الجملتين: تُحِبُّ فَاطِمَةُ الْقِرَاءَةَ، وَتَقْرَأُ كُلَّ يَوْمٍ فِي الْمَكْتَبَةِ. أَيْنَ تَقْرَأُ فَاطِمَةُ؟',o:['فِي الْمَطْعَمِ','فِي الْمَلْعَبِ','فِي الْمَكْتَبَةِ','فِي الْمُسْتَشْفَى'],a:2,why:'الْمَكَانُ الْمَذْكُورُ فِي النَّصِّ هُوَ الْمَكْتَبَةُ.'},
+ {q:'أَكْمِلِ الْجُمْلَةَ: الطَّائِرُ ______ فِي السَّمَاءِ.',o:['يَسْبَحُ','يَطِيرُ','يَكْتُبُ','يَقْرَأُ'],a:1,why:'الْفِعْلُ الْمُنَاسِبُ لِلطَّائِرِ هُوَ يَطِيرُ.'},
+ {q:'اقرأ الفقرة: ذَهَبَ خَالِدٌ إِلَى السُّوقِ لِيَشْتَرِيَ التُّفَّاحَ وَالْمَوْزَ. لِمَاذَا ذَهَبَ خَالِدٌ إِلَى السُّوقِ؟',o:['لِيَلْعَبَ كُرَةَ الْقَدَمِ','لِيَزُورَ صَدِيقَهُ','لِيَشْتَرِيَ الْفَوَاكِهَ','لِيَنَامَ'],a:2,why:'ذَهَبَ خَالِدٌ لِيَشْتَرِيَ التُّفَّاحَ وَالْمَوْزَ.'},
+ {q:'اقرأ النص: الْجَوُّ الْيَوْمَ مُمْطِرٌ، لِذَلِكَ يَحْمِلُ عَلِيٌّ مِظَلَّتَهُ عِنْدَمَا يَخْرُجُ مِنَ الْبَيْتِ. مَاذَا يَحْمِلُ عَلِيٌّ؟',o:['حَقِيبَةً','مِظَلَّةً','كِتَابًا','كُرَةً'],a:1,why:'يَحْمِلُ عَلِيٌّ مِظَلَّتَهُ لِأَنَّ الْجَوَّ مُمْطِرٌ.'}
+];
+let activeQuestion=0;
+function showGateQuestion(index){
+ state.quizPaused=true;activeQuestion=index;
+ const q=arabicQuestions[index];
+ $('quizCount').textContent=String(index+1).padStart(2,'0')+' / '+String(arabicQuestions.length).padStart(2,'0');
+ $('quizTitle').textContent='أَجِبْ عَنِ السُّؤَالِ لِمُتَابَعَةِ الرِّحْلَةِ';
+ $('quizQuestion').textContent=q.q;
+ $('quizFeedback').textContent='';
+ $('quizContinue').classList.add('hidden');
+ $('quizOptions').innerHTML='';
+ q.o.forEach((option,i)=>{
+   const b=document.createElement('button');b.className='quiz-option';b.type='button';b.textContent=String.fromCharCode(0x0623+i)+'. '+option;
+   b.onclick=()=>{
+     if(i===q.a){$('quizFeedback').textContent='إِجَابَةٌ صَحِيحَةٌ! '+q.why;$('quizFeedback').className='quiz-feedback correct';$('quizOptions').querySelectorAll('button').forEach(x=>x.disabled=true);$('quizContinue').classList.remove('hidden');}
+     else{$('quizFeedback').textContent='إِجَابَةٌ غَيْرُ صَحِيحَةٍ. حَاوِلْ مَرَّةً أُخْرَى.';$('quizFeedback').className='quiz-feedback wrong';b.classList.add('wrong-option');}
+   };
+   $('quizOptions').appendChild(b);
+ });
+ $('quizOverlay').classList.remove('hidden');
+}
+$('quizContinue').onclick=()=>{
+ $('quizOverlay').classList.add('hidden');state.quizPaused=false;gates[activeQuestion].visible=false;state.gateIndex=activeQuestion+1;
+ toast(state.gateIndex===gates.length?'جَيِّدٌ! تَوَجَّهْ إِلَى مَطَارِ الْوُصُولِ':'إِجَابَةٌ صَحِيحَةٌ · مُتَابَعَةُ الطَّيَرَانِ');
+};
 function update(dt){
- if(!state.started||state.paused)return;
+ if(!state.started||state.paused||state.quizPaused)return;
  state.elapsed+=dt;
  const pitchInput=(keys.w?1:0)-(keys.s?1:0),rollInput=(keys.d?1:0)-(keys.a?1:0),rudderInput=(keys.e?1:0)-(keys.q?1:0);
  if(keys.shift)state.throttle=Math.min(1,state.throttle+dt*.25);if(keys.control)state.throttle=Math.max(0,state.throttle-dt*.25);
@@ -94,16 +154,30 @@ function update(dt){
  const accel=(state.throttle*28-drag-(state.brake?28:0))*dt;
  state.speed=Math.max(0,Math.min(390,state.speed+accel));
  const lift=Math.max(0,(state.speed-65)/150)*(state.speed>65?1:0);
- const climb=(lift-0.32)*state.pitch*1.9 + (lift-0.7)*2.1;
+ const climb=(lift-0.35)*state.pitch*2.2 + (lift-0.58)*12;
  if(state.grounded&&state.speed>145&&!state.brake){state.grounded=false;state.phase='TAKEOFF';toast('Rotation · positive rate of climb');}
  if(!state.grounded){state.vs=THREE.MathUtils.damp(state.vs,climb*55,1.1,dt);state.alt=Math.max(0,state.alt+state.vs*dt/60);if(state.alt<1&&state.speed<85){state.grounded=true;state.phase='LANDING';state.landed=true;state.vs=0;setTimeout(()=>{if(state.landed){$('resultText').textContent='Touchdown recorded at '+Math.round(state.speed)+' knots. Flight duration '+Math.floor(state.elapsed/60)+' min.';$('score').innerHTML=Math.max(35,Math.round(100-Math.abs(state.speed-135)*.5-Math.abs(state.roll)*18))+'<span>/100</span>';$('resultOverlay').classList.remove('hidden');}},900);}}
  else {state.vs=0;state.alt=0;}
  state.fuel=Math.max(0,state.fuel-state.throttle*0.003*dt);
  state.phase=state.grounded?(state.speed<20?'TAXI':'TAKEOFF'):state.alt<1200?'CLIMB':state.vs< -5?'DESCENT':'CRUISE';
  const hd=state.heading*Math.PI/180;
- aircraftRoot.position.x+=Math.sin(hd)*state.speed*dt*.12;
- aircraftRoot.position.z-=Math.cos(hd)*state.speed*dt*.12;
- aircraftRoot.position.y=state.alt*.3048+1.8;
+ aircraftRoot.position.x+=Math.sin(hd)*state.speed*dt*.32;
+ aircraftRoot.position.z-=Math.cos(hd)*state.speed*dt*.32;
+ aircraftRoot.position.y=state.alt+1.8;
+ // Gate checks: cross the green frame opening while centered inside its safe window.
+ if(state.gateIndex<gates.length){
+   const gate=gates[state.gateIndex], localX=Math.abs(aircraftRoot.position.x-gate.position.x), localY=Math.abs(aircraftRoot.position.y-gate.position.y);
+   if(state.previousZ>gate.position.z && aircraftRoot.position.z<=gate.position.z){
+     if(localX<62 && localY<47 && state.speed>85){showGateQuestion(state.gateIndex);}
+     else{toast('SEJAJARKAN PESAWAT DENGAN GERBANG HIJAU · ALIGN WITH GATE');}
+   }
+ }
+ state.previousZ=aircraftRoot.position.z;
+ // Destination reached: arrive near the destination runway after completing all learning gates.
+ if(state.gateIndex===gates.length && aircraftRoot.position.z<=-4550 && !state.destinationReached){
+   state.destinationReached=true;state.phase='APPROACH';toast('DESTINATION IN SIGHT · PREPARE TO LAND');
+ }
+ aircraftRoot.position.y=state.alt+1.8;
  aircraftRoot.rotation.order='YXZ';aircraftRoot.rotation.y=hd;aircraftRoot.rotation.x=state.pitch;aircraftRoot.rotation.z=-state.roll;
  aircraftVisual.userData.gear.visible=state.gear;
  clouds.position.x-=dt*2;

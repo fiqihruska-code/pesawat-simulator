@@ -15,3 +15,18 @@
 .yoke-grid button:active,.yoke-grid button.pressed{background:#319bd6;color:#041725;border-color:#8bd8ff}
 .yoke-caption{display:flex;justify-content:space-between;margin-top:7px;color:#7793a8;font:7px 'DM Mono';letter-spacing:.12em}
 @media(max-width:760px){.throttle-control{left:10px;bottom:205px;width:145px;padding:9px 10px}.flight-yoke{right:10px;bottom:205px;width:140px;padding:9px}.yoke-grid button{height:28px}.throttle-control #throttleLever{margin:9px 0 3px}.bottom-left{bottom:145px}.bottom-right{bottom:145px}}
+
+.quiz-card{width:min(680px,92vw);padding:30px 34px;border-radius:16px;text-align:right;max-height:88vh;overflow:auto}
+.quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quiz-count{font:10px 'DM Mono';color:#79d2ff;direction:ltr}
+.quiz-card h2{font-size:21px;margin:22px 0 12px;color:#eaf7ff}
+.arabic-question{font-family:Tahoma,Arial,sans-serif;font-size:clamp(18px,2.4vw,24px);line-height:2.05;color:#fff;background:rgba(35,83,112,.25);border:1px solid rgba(130,202,240,.18);border-radius:10px;padding:18px 20px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.quiz-option{font-family:Tahoma,Arial,sans-serif;text-align:right;direction:rtl;line-height:1.8;background:rgba(18,48,69,.8);border:1px solid rgba(148,197,225,.24);color:#eaf6ff;border-radius:8px;padding:13px 15px;cursor:pointer;font-size:16px}
+.quiz-option:hover:not(:disabled){border-color:#5fc6ff;background:rgba(34,105,145,.65)}
+.quiz-option:disabled{opacity:.6;cursor:default}
+.quiz-option.wrong-option{border-color:#ef7373;color:#ffb5b5}
+.quiz-feedback{min-height:28px;margin-top:13px;font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8}
+.quiz-feedback.correct{color:#6ff0a0}.quiz-feedback.wrong{color:#ff9999}
+.quiz-card .primary-btn{margin-top:10px}
+@media(max-width:600px){.quiz-card{padding:22px 17px}.quiz-card h2{font-size:17px}.quiz-options{grid-template-columns:1fr}.quiz-option{font-size:15px;padding:10px 12px}.arabic-question{font-size:18px;padding:13px}}
